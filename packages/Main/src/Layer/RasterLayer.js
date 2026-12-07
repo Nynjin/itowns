@@ -67,8 +67,11 @@ class RasterLayer extends Layer {
     update(context, layer, node) {
         const raster = node.material.getTile(this.id) || this.addRasterTile(node);
 
+        // A node whose children are being created stays displayed until they replace it: its own
+        // level would arrive for a hidden node, so it keeps the texture inherited from its parent
+        // meanwhile.
         if (layer.visible && !layer.frozen && node.visible && node.material.visible &&
-            !raster.state.hasFinished()) {
+            !node.pendingSubdivision && !raster.state.hasFinished()) {
             return raster.load(node, context.view)
                 .then(() => (node.material.layersNeedUpdate = true));
         }
